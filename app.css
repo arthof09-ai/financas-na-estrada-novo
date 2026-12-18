@@ -2809,3 +2809,11 @@ h3.sub {
   font-size: 0.86rem;
   letter-spacing: -0.2px;
 }
+/* Revisão 13 · Pagar no banco */
+a.pagar-banco {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 42px;
+  text-decoration: none;
+}

@@ -1436,7 +1436,7 @@ function acoesCobranca(c, v, cartao) {
   const tipo = cartao ? "cartao" : "comp";
   const semPagamento = cartao ? v.semCobranca : v.futura;
   return `<span class="acoes-cartao">
-    ${cartao ? `<button class="link" data-gastos-cartao="${esc(c.id)}">${ic("receipt-text", 15)} Ver gastos</button>` : ""}
+    ${cartao ? `<button class="link" data-gastos-cartao="${esc(c.id)}">${ic("receipt-text", 15)} Ver gastos</button>${botaoPagarNoBanco(c)}` : ""}
     <button class="link" data-edit-${tipo}="${esc(c.id)}">${ic("pencil", 15)} Editar</button>
     ${v.pago || semPagamento ? "" : `<button class="btn peq" data-paga-${tipo}="${esc(c.id)}">${ic("circle-check", 16)} Marcar como ${!cartao && c.tipo === "receita" ? "recebido" : "paga"}</button>`}
   </span>`;
@@ -2915,7 +2915,7 @@ let sb = null,
    abrir e de 5 em 5 minutos; se houver versão nova, ele próprio se
    recarrega na versão nova. Ninguém precisa de limpar nada à mão. */
 const BUILD_APP = 40,
-  REVISAO_APP = 12.1;
+  REVISAO_APP = 13;
 async function verificarVersaoApp() {
   try {
     const r = await fetch("versao-app.json?cb=" + Date.now(), {

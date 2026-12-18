@@ -41,8 +41,8 @@ with sync_playwright() as pw:
     def toque(seletor):
         p.locator(seletor).first.tap()
         p.wait_for_function('!navegando && !agendado')
-    print("Revisão 12 ·", "minificado" if mini else "fontes")
-    assert ev("REVISAO_APP===12")
+    print("Revisão 12.1 ·", "minificado" if mini else "fontes")
+    assert ev("REVISAO_APP===12.1")
     # Forma real dos cartões do dono (números conferidos pela coordenação em
     # 17/12/2026) e os quatro casos pedidos: paga a aguardar ciclo, vencida,
     # mínimo zero e sem fatura; mais um cartão manual sem limites.
@@ -62,15 +62,28 @@ with sync_playwright() as pw:
     assert len(caras)==5
     for cara in caras:
         assert "Fatura do mês" in cara, cara
-        for fora in ["Limite","Disponível","Mínimo","Comprometido","Atualizado"]:
+        for fora in ["Mínimo","Comprometido","Atualizado","já desconta"]:
             assert fora not in cara, (fora, cara)
+    # Revisão 12.1: limite total e disponível também na cara, numa linha
+    # secundária; sem limite conhecido, a linha não aparece.
+    linhas=ev("$$('.cartao-banco').map(a=>[...(a.querySelectorAll('.limites-cara > span'))].map(x=>x.textContent).join(' ')||null)")
+    linhas=[l.replace("\xa0"," ") if l else l for l in linhas]
+    assert linhas==["Limite R$ 2.700,00 Disponível R$ 751,93","Limite R$ 5.600,00 Disponível R$ 354,98",
+                    "Limite R$ 800,00 Disponível R$ 790,80","Limite R$ 1.000,00 Disponível R$ 1.000,00",None], linhas
+    # Peso menor que a fatura: fonte menor.
+    assert ev("$$('.limites-cara b').every(b=>parseFloat(getComputedStyle(b).fontSize) < parseFloat(getComputedStyle($('.fatura b')).fontSize)/1.5)")
+    # Só um dos dois conhecido: só ele; nenhum zero falso.
+    ev("S.cartoes[4].limite=900;render()")
+    assert ev("[...$$('.cartao-banco')[4].querySelectorAll('.limites-cara > span')].map(x=>x.textContent).join(' ')").replace("\xa0"," ")=="Limite R$ 900,00"
+    ev("delete S.cartoes[4].limite;render()")
+    assert ev("!$$('.cartao-banco')[4].querySelector('.limites-cara')")
     # Detalhes fechados por omissão: na cara, só o essencial.
     assert ev("$$('.detalhes-cartao').every(d=>!d.open) && $$('.cartao-banco').every(a=>!a.innerText.includes('Comprometido'))")
     # Situações reais na cara do cartão.
     assert "aguardando próximo ciclo" in caras[2], caras[2]
     assert ev("$$('.cartao-banco .situacao')[1].classList.contains('atrasado')"), caras[1]
     assert "Sem valor a pagar" in caras[3], caras[3]
-    print("OK · cara do cartão: fatura do mês, vencimento e situação; paga a aguardar ciclo, vencida e sem fatura")
+    print("OK · cara do cartão: fatura do mês, vencimento, situação e (12.1) limite e disponível em linha secundária; sem limite, sem linha")
 
     def detalhes(i):
         d=p.locator('.detalhes-cartao').nth(i)

@@ -1442,8 +1442,9 @@ function acoesCobranca(c, v, cartao) {
   </span>`;
 }
 // Revisão 12 (item 18): na cara do cartão só o essencial — fatura do mês,
-// vencimento e situação. Limite, disponível, comprometido, mínimo e a data da
-// atualização ficam nos detalhes, com a explicação de cada número.
+// vencimento e situação; desde a 12.1 também limite e disponível, numa linha
+// secundária. Comprometido, mínimo, as explicações e a data da atualização
+// ficam nos detalhes.
 function vencimentoDoCartao(c, v) {
   if (diaValido(c.vencimento)) return dataCurta(c.vencimento);
   if (v.due) return dataCurta(v.due);
@@ -1499,6 +1500,17 @@ function detalhesCartao(c, v) {
   return `<div class="detalhes-lista limites">${linhas.join("")}</div>
     ${c.atualizadoEm ? `<small class="atualizacao">Atualizado em ${esc(dataCurta(c.atualizadoEm))}</small>` : ""}`;
 }
+// Revisão 12.1 (palavra do dono): limite total e disponível também na cara do
+// cartão, numa linha secundária. Sem limite conhecido, a linha não aparece.
+function limitesNaCara(c) {
+  const itens = [
+    ["limite", "Limite"],
+    ["limiteDisponivel", "Disponível"],
+  ].filter(([k]) => Number.isFinite(c[k]));
+  return itens.length
+    ? `<div class="limites-cara">${itens.map(([k, t]) => `<span>${t} <b>${fmt(c[k])}</b></span>`).join("")}</div>`
+    : "";
+}
 function cartaoCredito(c, hoje) {
   const v = vencimentoCartao(c, hoje);
   const aberto = UI.cartoesAbertos?.has(c.id);
@@ -1507,9 +1519,10 @@ function cartaoCredito(c, hoje) {
      ${cabecalhoBanco(c, "Cartão")}
      <div class="fatura"><span>Fatura do mês</span><b>${fmt(c.fatura)}</b></div>
      <div class="situacao ${v.pago ? "paga" : v.estado}">${ic(v.pago ? "circle-check" : "calendar-days", 16)}<span>${textoVencimento(v)}${v.semCobranca && diaValido(c.vencimento) ? " · Vencimento " + dataCurta(c.vencimento) : ""}</span></div>
+     ${limitesNaCara(c)}
     </div>
     <details class="detalhes-cartao" data-detalhes-cartao="${esc(c.id)}"${aberto ? " open" : ""}>
-      <summary>${ic("chevron-right", 16)}Detalhes do cartão<small>limite, disponível e mínimo</small></summary>
+      <summary>${ic("chevron-right", 16)}Detalhes do cartão<small>comprometido, mínimo e explicações</small></summary>
       ${detalhesCartao(c, v)}
     </details>
     ${acoesCobranca(c, v, true)}
@@ -2902,7 +2915,7 @@ let sb = null,
    abrir e de 5 em 5 minutos; se houver versão nova, ele próprio se
    recarrega na versão nova. Ninguém precisa de limpar nada à mão. */
 const BUILD_APP = 40,
-  REVISAO_APP = 12;
+  REVISAO_APP = 12.1;
 async function verificarVersaoApp() {
   try {
     const r = await fetch("versao-app.json?cb=" + Date.now(), {

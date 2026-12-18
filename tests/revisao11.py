@@ -159,6 +159,7 @@ with sync_playwright() as pw:
     if mini and "--capturas" in sys.argv:
         Path("docs/revisao11").mkdir(parents=True, exist_ok=True)
         p.set_viewport_size({"width":390,"height":1700})
+        ev("$('#toast').classList.remove('visivel')")
         toque(f'[data-ver-cartao="{inter}"]')
         ev("window.scrollTo(0,0)")
         p.wait_for_timeout(300)

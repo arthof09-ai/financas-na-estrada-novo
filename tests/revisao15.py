@@ -80,19 +80,20 @@ def sem_rolagem_lateral(p):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
-    print("Revisão 15 ·", "minificado" if MIN else "fontes")
+    print("Revisão 15.1 ·", "minificado" if MIN else "fontes")
 
     # 1 · Provedor Apple ainda desligado: só o Google aparece.
     p, pedidos, erros = abrir(browser, apple=False)
     p.wait_for_selector("#telaLogin:not([hidden])")
-    p.wait_for_function("() => (document.querySelector('#loginContas').textContent.length>0)")
+    for _ in range(60):
+        if pedidos: break
+        p.wait_for_timeout(50)
     p.wait_for_timeout(300)
     ev = p.evaluate
-    assert ev("REVISAO_APP===15")
+    assert ev("REVISAO_APP===15.1")
     assert p.locator("#btnLoginGoogle").is_visible() and p.locator("#btnLoginGoogle").inner_text().strip() == "Entrar com Google"
     assert not p.locator("#btnLoginApple").is_visible()
     assert pedidos and all(k == ev("SUPABASE_ANON_KEY") for k in pedidos), "o Auth é consultado com a chave pública"
-    assert ev("$('#loginContas').textContent") == "conta Google"
     assert ev("$('#loginRodapeApple').hidden")
     # A marca é a do cabeçalho: logo e "Estrada" em verde.
     assert ev("!!$('.login-caixa .brand img.logo') && getComputedStyle($('.login-caixa .brand em')).color") == "rgb(8, 117, 88)"
@@ -101,6 +102,16 @@ with sync_playwright() as pw:
     texto = ev("$('#telaLogin').innerText")
     for frase in ["Cada pessoa vê só os seus", "De graça", "Entrar com Google"]:
         assert frase in texto, frase
+    # 15.1 · o convite vende três funções reais, nesta ordem.
+    titulos = ev("$$('.login-promessas li b').map(b=>b.textContent)")
+    assert titulos == ["A diária do dia, por fonte.", "Histórico e totais sempre à mão.", "Cartões sem susto."], titulos
+    promessas = ev("$('.login-promessas').innerText")
+    for termo in ["Uber", "99", "Semana, mês e ano", "recordes", "Fatura, limite e vencimento", "aviso antes de vencer"]:
+        assert termo in promessas, termo
+    for generica in ["Entre em segundos", "Não há nada para pagar"]:
+        assert generica not in texto, generica
+    # Cada função existe mesmo no aplicativo (não se vende o que não há).
+    assert ev("['uber','f99'].every(f=>FONTES[f]) && 'recordes' in secoes && 'gastos' in secoes && typeof vencimentoCartao==='function' && typeof limitesNaCara==='function'")
     assert "Pluggy" not in texto
     # Google: chama o provedor certo com o retorno para o próprio aplicativo.
     p.locator("#btnLoginGoogle").tap()
@@ -127,7 +138,6 @@ with sync_playwright() as pw:
     p.wait_for_selector("#btnLoginApple:not([hidden])")
     ev = p.evaluate
     assert p.locator("#btnLoginApple").inner_text().strip() == "Entrar com Apple"
-    assert ev("$('#loginContas').textContent") == "conta Google ou Apple"
     assert not ev("$('#loginRodapeApple').hidden")
     caixa_g, caixa_a = p.locator("#btnLoginGoogle").bounding_box(), p.locator("#btnLoginApple").bounding_box()
     assert caixa_a["y"] > caixa_g["y"] and abs(caixa_a["width"] - caixa_g["width"]) < 1, "Apple junto do Google, mesma largura"

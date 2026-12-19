@@ -1,17 +1,17 @@
-# Revisão 15.1 · saída dos testes (2026-12-18)
+# Revisão 15.2 · saída dos testes (2026-12-18)
 
 ## npm test (com PGHOST: inclui o teste SQL da revisão 14 num Postgres 19 real) · terminou com código 0
 
 > test
 > node tests/unicidade.mjs && npm run build && python tests/app.py && python tests/sync.py && python tests/sync.py --min && node tests/banco.mjs && node tests/ponte6.mjs && python tests/revisao6.py && python tests/revisao6.py --min && python tests/revisao7.py && python tests/revisao7.py --min && python tests/revisao8.py && python tests/revisao8.py --min && python tests/revisao9.py && python tests/revisao9.py --min && node tests/revisao10.mjs && python tests/revisao10.py && python tests/revisao10.py --min && node tests/revisao11.mjs && python tests/revisao11.py && python tests/revisao11.py --min && python tests/revisao12.py && python tests/revisao12.py --min && python tests/revisao13.py && python tests/revisao13.py --min && node tests/revisao14.mjs && node tests/revisao14-sql.mjs && python tests/revisao14.py && python tests/revisao14.py --min && python tests/revisao15.py && python tests/revisao15.py --min && python tests/demo.py
 
-OK · 330 declarações de topo, nenhum nome repetido entre os scripts
+OK · 331 declarações de topo, nenhum nome repetido entre os scripts
 
 > build
 > node build.mjs
 
 OK · SDK minificado servido localmente
-OK · HTTP app.min.js 191321 bytes · SHA256 3757f384f179f5671c2fdb5e214dca6d98ac2731fcee6a402b95a61733772139
+OK · HTTP app.min.js 191415 bytes · SHA256 b789407a1bbca80ac0b702e4ab4a2c27bfc174b9006b4146e4ad1e757d1b98b4
 PWA instalado · ícones e abertura OK
 Fontes, lançamento conjunto, ajuste, banco, Pix e produto OK
 OK · marcas da conta, cartão e investimento disponíveis offline
@@ -20,7 +20,7 @@ OK · interrupção por saldo, meia-noite, defesa dos recordes e ações dos est
 OK · ajustes, catálogo, horas, mês híbrido e taxas da semana e do ano
 Planos, calendário, parcelas, PWA offline e isolamento dos perfis OK
 Fusão, conflito e exclusão OK
-Tempos de montagem em ms {'500': 12, '5000': 7, '20000': 10}
+Tempos de montagem em ms {'500': 11, '5000': 15, '20000': 16}
 Virada às 04h OK
 OK · sincronização com os fontes
 OK · normalização de três perfis legados e isolamento de registros inválidos
@@ -31,7 +31,7 @@ OK · cópia 40 corrompida, download, isolamento, base danificada e valores pt-B
 OK · calendário e chaves auxiliares inválidas, pendência de outra aba
 OK · dois aparelhos, mesmo Pix integral, divisão parcial, venda e lançamento independente
 OK · entrada do build 39, leitura e escrita recusadas, corrida, conflito e segunda conta
-OK · sincronização com app.min.js intacto · SHA256 3757f384f179f5671c2fdb5e214dca6d98ac2731fcee6a402b95a61733772139
+OK · sincronização com app.min.js intacto · SHA256 b789407a1bbca80ac0b702e4ab4a2c27bfc174b9006b4146e4ad1e757d1b98b4
 OK · normalização de três perfis legados e isolamento de registros inválidos
 OK · RPC ausente, erro de permissão e retomada de confirmação
 OK · migração automática de lançamento pendente e lugar, sem compartilhamento
@@ -173,22 +173,21 @@ OK · V5: CSP restritiva e no-referrer; nenhuma violação em todas as telas dos
 OK · V5: enquadrado por outro site, o aplicativo não se mostra (clickjacking)
 OK · V4: segredo antigo apagado do aparelho, fora do DOM; só o Client ID fica
 OK · escape: carga de XSS em nomes, bancos, notas, fontes, descrições e lojas da ponte, extrato e chips não cria elemento em 9 telas, gestão de cada cartão, modais e formulários
-Revisão 15.1 · fontes
-OK · entrada: Google chama o provedor google com retorno ao aplicativo; erro aparece e some; Apple escondida com o provedor desligado; marca do cabeçalho; sem violação de CSP
-OK · Apple: aparece sozinha quando o provedor está ligado, logo abaixo do Google; chama o provedor apple; mesmo tratamento de erro
-OK · sem resposta do Auth, a Apple fica escondida (nunca leva a uma página de erro) e o Google entra
-OK · sem internet: botões desligados, Apple fora e o aviso de sempre
+Revisão 15.2 · fontes
+OK · entrada: Google chama o provedor google com retorno ao aplicativo; erro aparece e some; Apple visível já com o provedor desligado (15.2); marca do cabeçalho; sem violação de CSP
+OK · Apple forçada (15.2): visível com o provedor ligado, desligado ou sem resposta do Auth; logo abaixo do Google; chama o provedor apple; mesmo tratamento de erro
+OK · modo auto (revisão 15) preservado: Apple só com o provedor ligado; desligado ou sem resposta, escondida
+OK · sem internet: os dois botões aparecem desligados, com o aviso de sempre
 OK · demonstração: nenhuma tela de entrada, nenhuma consulta ao Auth
 OK · larguras de 320 a 1.440 px: sem rolagem lateral, botões de toque largos, duas colunas só acima de 800 px
-Revisão 15.1 · minificado
-OK · entrada: Google chama o provedor google com retorno ao aplicativo; erro aparece e some; Apple escondida com o provedor desligado; marca do cabeçalho; sem violação de CSP
-OK · Apple: aparece sozinha quando o provedor está ligado, logo abaixo do Google; chama o provedor apple; mesmo tratamento de erro
-OK · sem resposta do Auth, a Apple fica escondida (nunca leva a uma página de erro) e o Google entra
-OK · sem internet: botões desligados, Apple fora e o aviso de sempre
+Revisão 15.2 · minificado
+OK · entrada: Google chama o provedor google com retorno ao aplicativo; erro aparece e some; Apple visível já com o provedor desligado (15.2); marca do cabeçalho; sem violação de CSP
+OK · Apple forçada (15.2): visível com o provedor ligado, desligado ou sem resposta do Auth; logo abaixo do Google; chama o provedor apple; mesmo tratamento de erro
+OK · sem internet: os dois botões aparecem desligados, com o aviso de sempre
 OK · demonstração: nenhuma tela de entrada, nenhuma consulta ao Auth
 OK · larguras de 320 a 1.440 px: sem rolagem lateral, botões de toque largos, duas colunas só acima de 800 px
 OK · demonstração isolada sem SDK no HTML, cache ou arquivos
-OK · HTTP app.min.js 190917 bytes · SHA256 a06a1367bfe02c7ea7c014afc5213dd60d6be1888bb64e7190fdbf20ae682685
+OK · HTTP app.min.js 191011 bytes · SHA256 478567c2a85436b3b38da1acff8d53c5cd8de3250528eb9ebefd4f03bf99e540
 PWA instalado · ícones e abertura OK
 Fontes, lançamento conjunto, ajuste, banco, Pix e produto OK
 OK · marcas da conta, cartão e investimento disponíveis offline
@@ -197,8 +196,5 @@ OK · interrupção por saldo, meia-noite, defesa dos recordes e ações dos est
 OK · ajustes, catálogo, horas, mês híbrido e taxas da semana e do ano
 Planos, calendário, parcelas, PWA offline e isolamento dos perfis OK
 Fusão, conflito e exclusão OK
-Tempos de montagem em ms {'500': 10, '5000': 17, '20000': 15}
+Tempos de montagem em ms {'500': 4, '5000': 8, '20000': 12}
 Virada às 04h OK
-
-## Prova de que tests/revisao15.py falha na revisão 14
-Traceback (revisão 15): a revisão 14 não tem a entrada nova nem o botão da Apple; na 15.1 o teste também exige os três títulos de função.

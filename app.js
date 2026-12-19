@@ -1179,7 +1179,7 @@ function classificarPix(id) {
   abrirModal(`<h3>Classificar Pix de ${fmt(p.restante)}</h3>
     <p class="pequeno">${rotuloDia(p.data)} · ${esc(p.hora || "")}${p.nota ? " · " + esc(p.nota) : ""}<br>De onde veio este dinheiro?</p>
     <div class="grade-fontes">
-      ${catalogo()
+      ${fontesNovas()
         .map(
           (f) =>
             `<button class="fonte-btn" data-f="${f}">${esc(FONTES[f].nome)}</button>`,
@@ -1205,7 +1205,7 @@ function classificarPix(id) {
 function dividirPix(id) {
   const p = S.pix.find((x) => x.id === id);
   if (!p) return;
-  const linhas = catalogo()
+  const linhas = fontesNovas()
     .map(
       (f) => `
     <div class="campo"><label>${esc(FONTES[f].nome)} (R$)</label>
@@ -1311,20 +1311,24 @@ function editarLancamento(id) {
       l.fonte !== "gasto" &&
       l.fonte !== "ajuste" &&
       catalogo().includes(l.fonte)
-        ? `<div class="campo"><label>Fonte</label><select id="eFonte">${catalogo()
+        ? `<div class="campo"><label>Fonte</label><select id="eFonte">${opcoesFonte(
+            l.fonte,
+          )
             .map(
               (x) =>
-                `<option value="${x}" ${x === l.fonte ? "selected" : ""}>${esc(FONTES[x].nome)}</option>`,
+                `<option value="${x}" ${x === l.fonte ? "selected" : ""}>${esc(nomeOpcaoFonte(x))}</option>`,
             )
             .join("")}</select></div>`
         : ""
     }
     ${
       l.fonte === "ajuste"
-        ? `<div class="campo"><label>Tirar de onde?</label><select id="eDeFonte"><option value="">Não importa a fonte</option>${catalogo()
+        ? `<div class="campo"><label>Tirar de onde?</label><select id="eDeFonte"><option value="">Não importa a fonte</option>${opcoesFonte(
+            l.deFonte,
+          )
             .map(
               (x) =>
-                `<option value="${x}" ${x === l.deFonte ? "selected" : ""}>${esc(FONTES[x].nome)}</option>`,
+                `<option value="${x}" ${x === l.deFonte ? "selected" : ""}>${esc(nomeOpcaoFonte(x))}</option>`,
             )
             .join("")}</select></div>`
         : ""
@@ -2825,7 +2829,7 @@ function folhaValor(fonte) {
     ${ehGasto ? "" : `<div class="campo"><label>Como recebeu</label><div class="seg" id="vForma"><button type="button" data-forma="pix" class="sel">Pix</button><button type="button" data-forma="dinheiro">Dinheiro</button></div></div>`}
     ${
       fonte === "ajuste"
-        ? `<div class="campo"><label>Tirar de onde?</label><select id="vDeFonte"><option value="">Não importa a fonte (baixa só o total do dia)</option>${catalogo()
+        ? `<div class="campo"><label>Tirar de onde?</label><select id="vDeFonte"><option value="">Não importa a fonte (baixa só o total do dia)</option>${fontesNovas()
             .map((x) => `<option value="${x}">${esc(FONTES[x].nome)}</option>`)
             .join(
               "",
@@ -3071,7 +3075,7 @@ let sb = null,
    abrir e de 5 em 5 minutos; se houver versão nova, ele próprio se
    recarrega na versão nova. Ninguém precisa de limpar nada à mão. */
 const BUILD_APP = 40,
-  REVISAO_APP = 17;
+  REVISAO_APP = 18;
 async function verificarVersaoApp() {
   try {
     const r = await fetch("versao-app.json?cb=" + Date.now(), {
@@ -3232,6 +3236,15 @@ function entrarCom(provedor) {
 }
 function mostrarLogin() {
   $("#telaLogin").hidden = false;
+  // Revisão 18 (item 36): o "G" oficial do Google (ficheiro do pacote de
+  // marca do Google, sem alterações) aparece só depois de carregar; sem o
+  // ficheiro, o botão fica só com o texto, nunca com uma imagem quebrada.
+  const g = $("#btnLoginGoogle .marca-google");
+  if (g) {
+    const mostrar = () => (g.hidden = !(g.naturalWidth > 0));
+    g.addEventListener("load", mostrar);
+    if (g.complete) mostrar();
+  }
   $("#btnLoginGoogle").onclick = entrarCom("google");
   $("#btnLoginApple").onclick = entrarCom("apple");
   if (ENTRADA_APPLE === true) mostrarApple(true);

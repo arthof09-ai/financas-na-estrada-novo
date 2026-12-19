@@ -71,17 +71,76 @@
       </main>
     </div>
     <div id="telaLogin" hidden>
-      <div class="login-caixa">
-        <div class="login-icone"><div class="brand"></div></div>
-        <h1>Finanças na Estrada</h1>
-        <p>
-          Entre com a sua conta Google para ver os seus dados. Cada pessoa vê só
-          os seus.
-        </p>
-        <button class="btn" id="btnLoginGoogle" type="button">
-          Entrar com Google
-        </button>
-        <p class="pequeno" id="loginErro"></p>
+      <div class="login-palco">
+        <section class="login-convite" aria-labelledby="loginTitulo">
+          <p class="login-selo">Feito para quem trabalha na estrada</p>
+          <h1 id="loginTitulo">Seus ganhos da estrada, sempre no controle.</h1>
+          <ul class="login-promessas">
+            <li>
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+              >
+                <use href="assets/icons.svg#circle-check" />
+              </svg>
+              <span
+                >Entre em segundos com a
+                <span id="loginContas">conta Google</span> que você já
+                usa.</span
+              >
+            </li>
+            <li>
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+              >
+                <use href="assets/icons.svg#eye-off" />
+              </svg>
+              <span>Cada pessoa vê só os seus dados.</span>
+            </li>
+            <li>
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+              >
+                <use href="assets/icons.svg#circle-dollar-sign" />
+              </svg>
+              <span>De graça. Não há nada para pagar.</span>
+            </li>
+          </ul>
+        </section>
+        <section class="login-caixa" aria-labelledby="loginEntrar">
+          <div class="brand"></div>
+          <h2 id="loginEntrar">Entrar</h2>
+          <p class="login-texto">
+            Entre com a sua conta para ver os seus dados em qualquer aparelho.
+            Cada pessoa vê só os seus.
+          </p>
+          <div class="login-botoes">
+            <button class="btn-entrar google" id="btnLoginGoogle" type="button">
+              Entrar com Google
+            </button>
+            <button
+              class="btn-entrar apple"
+              id="btnLoginApple"
+              type="button"
+              hidden
+            >
+              Entrar com Apple
+            </button>
+          </div>
+          <p class="login-erro" id="loginErro" role="alert"></p>
+          <p class="login-rodape">
+            Os seus lançamentos ficam guardados na nuvem, ligados à sua conta
+            Google<span id="loginRodapeApple" hidden> ou Apple</span>.
+          </p>
+        </section>
       </div>
     </div>
 

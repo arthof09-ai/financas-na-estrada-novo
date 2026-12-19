@@ -1006,10 +1006,11 @@ body:has(.aberto) {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 14px;
-  font-size: 1.04rem;
-  font-weight: 560;
-  color: #e2f9ee;
+  gap: 16px;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: #d3efe2;
+  max-width: 46ch;
 }
 .login-promessas li {
   display: flex;
@@ -1019,6 +1020,13 @@ body:has(.aberto) {
 .login-promessas svg {
   color: #75e1b6;
   margin-top: 2px;
+}
+.login-promessas b {
+  display: block;
+  color: white;
+  font-weight: 760;
+  font-size: 1.08rem;
+  letter-spacing: -0.2px;
 }
 .login-caixa {
   background: var(--cartao);
@@ -1099,14 +1107,25 @@ body:has(.aberto) {
     grid-template-columns: minmax(0, 1fr);
     gap: 26px;
     max-width: 460px;
-    padding-top: 6vh;
+    padding-top: 1vh;
+    gap: 22px;
   }
   .login-convite h1 {
-    margin: 14px 0 18px;
+    font-size: clamp(1.7rem, 7.4vw, 2.1rem);
+    margin: 12px 0 16px;
   }
   .login-promessas {
-    font-size: 0.98rem;
+    font-size: 0.93rem;
     gap: 10px;
+  }
+  .login-promessas b {
+    font-size: 1rem;
+  }
+  .login-caixa .brand {
+    margin-bottom: 18px;
+  }
+  .login-texto {
+    margin-bottom: 18px;
   }
 }
 /* Mensagens */

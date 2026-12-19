@@ -127,3 +127,49 @@ Fiz cinco críticas, uma por ângulo, e um julgamento final. Régua de 0 a 1.000
 | Verificação | 800 | Teste em navegador real com provedores simulados, em fontes e minificado, e capturas conferidas a olho. Limites: o Supabase e a Apple verdadeiros não foram tocados (sem rede para o projeto); a resposta de `/auth/v1/settings` foi verificada no código-fonte do Auth, não no projeto vivo. |
 | Preservação e regressão | 880 | Nenhum fluxo depois da entrada mudou para quem usa Google; suíte inteira passando; uma fragilidade de testes herdada da revisão 14 foi corrigida sem mudar condições. |
 | **Juiz** | **845** | **Aprovada para conferência.** Pendências expressas: olhar a tela no telefone do dono; decidir sobre a assinatura da Apple (custo) e sobre os logotipos oficiais. |
+
+---
+
+## Adendo · revisão 15.1 · o convite vende funções
+
+**Palavra do Mestre (18/12/2026 21:39):** as três linhas do convite eram genéricas. Agora são três funções reais do aplicativo. Nada mais da revisão 15 mudou: desenho, botões, Apple escondida até à ativação e testes. Versão 40 · revisão 15.1, cache `40.15.1`.
+
+### As três linhas novas
+
+| | Linha no convite | De onde vem no aplicativo (VERIFICADO no código) |
+| --- | --- | --- |
+| 1 | **A diária do dia, por fonte.** Uber, 99, vendas e cada renda extra, separadas e somadas na hora. | Quadro "Diária" da tela Hoje; fontes Uber e 99 ativas para toda conta nova; venda própria opcional; fontes criadas pelo usuário. |
+| 2 | **Histórico e totais sempre à mão.** Semana, mês e ano fechados, e os seus recordes. | Cartão da semana, totais do mês e do ano (calendário e anos) e tela Recordes. |
+| 3 | **Cartões sem susto.** Fatura, limite e vencimento de cada cartão, com aviso antes de vencer. | Cara do cartão (revisões 12 e 12.1), avisos de vencimento na tela e notificação diária (`avisos-diarios`) para quem ativar. |
+
+### Decisões da bancada, justificadas
+
+- **"Empresa" e "bolo" não entram pelo nome.** A fonte "Empresa" (H.Forte) só aparece para o dono. O bolo é o produto do dono; para os outros é uma "venda própria" opcional. Vender isso a um motorista novo seria prometer o que ele não vê. Por isso: "vendas e cada renda extra", que cobre os dois para todos.
+- **O tema 3 ficou nos cartões, mas sem prometer "saber em que gasta".** A gestão de gastos item a item, por categoria (revisão 11), depende das compras puxadas do banco. Hoje a ponte bancária só puxa para o dono (`puxar-banco` restringe ao UUID dele). Um motorista novo veria a área de Gastos vazia. A linha vende o que toda conta tem de facto: fatura, limite, vencimento e aviso. Quando a conexão bancária abrir ao público, a linha pode passar a "veja em que você gasta, compra a compra".
+- **"De graça" saiu do convite e foi para o selo do topo** ("De graça, para quem trabalha na estrada"). É a primeira coisa que se lê, em letra pequena, sem gastar uma das três linhas.
+- **A garantia "Cada pessoa vê só os seus" fica no cartão,** como pedido.
+- O antigo "Entre em segundos com a conta Google" saiu. A indicação de "Google ou Apple" continua no rodapé do cartão, que muda sozinho quando a Apple estiver ligada.
+- **No telefone,** o convite ficou mais compacto (título e espaçamentos menores só abaixo de 800 px). Os dois botões continuam visíveis sem rolar num ecrã de 390 × 844.
+
+### Testes do adendo
+
+- `tests/revisao15.py` passa a conferir:
+  - os três títulos, na ordem;
+  - os termos de cada função;
+  - que as frases genéricas antigas não voltaram;
+  - que cada função vendida existe no aplicativo: fontes Uber e 99, telas Recordes e Gastos, funções de vencimento e de limite.
+- As capturas foram refeitas, nos mesmos arquivos de `docs/revisao15/`.
+- Os testes das revisões 7 a 15 conferem a versão 15.1.
+- `npm test` com código 0. SHA-256 do `app.min.js` 15.1 entregue e testado por HTTP: `3757f384f179f5671c2fdb5e214dca6d98ac2731fcee6a402b95a61733772139`.
+
+### Auditoria do adendo
+
+As notas são a minha própria avaliação técnica, não uma revisão independente.
+
+| Crítica | Nota | Evidências e limites |
+| --- | ---: | --- |
+| Fidelidade à palavra do dono | 840 | Três funções no lugar das frases genéricas, nos três temas nomeados. A privacidade fica no cartão e o "de graça" fica visível no selo. O tema 3 foi ajustado ao que existe para todos (justificado acima). |
+| Honestidade do que se vende | 900 | Nada é prometido que uma conta nova não tenha. "Empresa", "bolo" e os gastos item a item não aparecem pelo nome. O teste falha se uma função vendida deixar de existir. |
+| Atração para quem chega | 810 | Títulos curtos e concretos (diária, recordes, cartões) no vocabulário do aplicativo. Limite: sem teste com motoristas reais. |
+| Preservação e regressão | 880 | Só mudaram as linhas do convite, o selo e os espaçamentos no telefone. Suíte inteira passando. |
+| **Juiz** | **850** | **Aprovada para conferência,** junto com a revisão 15. |

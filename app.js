@@ -2533,7 +2533,7 @@ function renderPerfil() {
     FASE2 && sessao
       ? `<div class="grupo">
     <h2>Sua conta</h2>
-    <p class="pequeno">Entrou como <b>${esc(sessao.user.email || "")}</b>. Os seus dados ficam guardados na nuvem, na sua conta — entram em qualquer aparelho onde você entrar com o seu Google.</p>
+    <p class="pequeno">Entrou como <b>${esc(sessao.user.email || "")}</b>. Os seus dados ficam guardados na nuvem, na sua conta — entram em qualquer aparelho onde você entrar com o seu ${sessao.user.app_metadata?.provider === "apple" ? "Apple ID" : "Google"}.</p>
     <p class="pequeno" id="estadoNuvem">${ultimaSyncOk ? `Nuvem ligada · dados sincronizados às ${ultimaSyncOk.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.` : "Nuvem ainda não confirmou os dados nesta abertura — veja o aviso no topo da tela Hoje."}</p>
     <button class="btn sec" id="pSair">Sair da conta</button>
   </div>
@@ -2920,7 +2920,7 @@ let sb = null,
    abrir e de 5 em 5 minutos; se houver versão nova, ele próprio se
    recarrega na versão nova. Ninguém precisa de limpar nada à mão. */
 const BUILD_APP = 40,
-  REVISAO_APP = 14;
+  REVISAO_APP = 15;
 async function verificarVersaoApp() {
   try {
     const r = await fetch("versao-app.json?cb=" + Date.now(), {
@@ -3036,18 +3036,59 @@ async function autoConfirmarUberTeste() {
   render();
 }
 
-function mostrarLogin() {
-  $("#telaLogin").hidden = false;
-  $("#btnLoginGoogle").onclick = async () => {
+// Revisão 15 · a entrada com Apple aparece sozinha quando o provedor
+// "apple" estiver ligado no Supabase (Authentication > Providers): a tela
+// pergunta ao próprio Auth quais provedores estão ativos. Enquanto não
+// estiver, o botão fica escondido, para ninguém cair numa página de erro.
+// Para nunca mostrar, troque "auto" por false; para forçar, por true.
+const ENTRADA_APPLE = "auto";
+async function appleLigada() {
+  if (ENTRADA_APPLE !== "auto") return ENTRADA_APPLE === true;
+  try {
+    const r = await comTimeout(
+      fetch(SUPABASE_URL + "/auth/v1/settings", {
+        headers: { apikey: SUPABASE_ANON_KEY },
+        cache: "no-store",
+      }),
+      6000,
+    );
+    if (!r.ok) return false;
+    return (await r.json())?.external?.apple === true;
+  } catch {
+    return false;
+  }
+}
+function entrarCom(provedor) {
+  return async () => {
     $("#loginErro").textContent = "";
-    const { error } = await sb.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: location.origin + location.pathname },
-    });
-    if (error)
+    let erro;
+    try {
+      erro = (
+        await sb.auth.signInWithOAuth({
+          provider: provedor,
+          options: { redirectTo: location.origin + location.pathname },
+        })
+      ).error;
+    } catch (e) {
+      erro = e;
+    }
+    if (erro)
       $("#loginErro").textContent =
         "Não consegui abrir o login agora. Confira a internet e tente de novo.";
   };
+}
+function mostrarLogin() {
+  $("#telaLogin").hidden = false;
+  $("#btnLoginGoogle").onclick = entrarCom("google");
+  $("#btnLoginApple").onclick = entrarCom("apple");
+  if (!sb) return;
+  appleLigada().then((ligada) => {
+    $("#btnLoginApple").hidden = !ligada;
+    $("#loginRodapeApple").hidden = !ligada;
+    $("#loginContas").textContent = ligada
+      ? "conta Google ou Apple"
+      : "conta Google";
+  });
 }
 
 function urlB64ParaUint8(b64) {

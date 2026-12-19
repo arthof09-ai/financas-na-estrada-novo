@@ -1,9 +1,9 @@
 """Revisão 18 · item 37 (Uber/99 fora dos seletores de criação e edição) e
 item 36 (botão "Entrar com Google" com o G oficial e o padrão de marca).
 
-Jornada isolada no Chromium, sem rede. Na parte do item 36, o ficheiro do G
-é substituído por uma imagem de teste qualquer (não é a marca): o teste
-confere o lugar, o tamanho e o comportamento, não o desenho do Google.
+Jornada isolada no Chromium, sem rede. Na parte do item 36 (18.1), o botão
+usa o ficheiro oficial do G em assets/google-g.svg; sem ele (404), fica só o
+texto.
 """
 from pathlib import Path
 from subprocess import check_output
@@ -12,12 +12,12 @@ from urllib.parse import urlparse, urlsplit
 from shutil import which
 from playwright.sync_api import sync_playwright
 import sys
+from hashlib import sha256
 
 mini = "--min" in sys.argv
 CAPTURAS = "--capturas" in sys.argv
 DEMO = "http://localhost:4029/"
 ORIGEM = "https://arthof09-ai.github.io/financas-na-estrada/"
-TESTE_G = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><rect width="20" height="20" fill="#888"/></svg>'
 SDK_FALSO = """window.__oauth=[];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){},
   async signInWithOAuth(o){window.__oauth.push(o.provider);return {error:null}}},from(){throw new Error('sem sessão')}})};"""
 
@@ -35,8 +35,8 @@ def rota(base, com_g):
         if not u.startswith(base):
             return r.abort()
         arq = Path(urlsplit(u[len(base):]).path or "index.html")
-        if str(arq) == "assets/google-g.svg":
-            return r.fulfill(content_type="image/svg+xml", body=TESTE_G) if com_g else r.fulfill(status=404, body="")
+        if str(arq) == "assets/google-g.svg" and not com_g:
+            return r.fulfill(status=404, body="")
         if str(arq) == "assets/supabase.min.js":
             return r.fulfill(content_type="application/javascript", body=SDK_FALSO)
         if not mini and str(arq) == "app.min.js":
@@ -51,7 +51,7 @@ def rota(base, com_g):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
-    print("Revisão 18 ·", "minificado" if mini else "fontes")
+    print("Revisão 18.1 ·", "minificado" if mini else "fontes")
 
     # ---------------- Item 37 ----------------
     p = browser.new_page(viewport={"width": 390, "height": 844}, service_workers="block", is_mobile=True,
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     p.goto(DEMO)
     p.wait_for_selector(".hero")
     ev = p.evaluate
-    assert ev("REVISAO_APP===18")
+    assert ev("REVISAO_APP===18.1")
     # Histórico com lançamentos antigos Uber/99 (importados da folha) e novos.
     ev("""(()=>{
       S.lancamentos.push(
@@ -140,6 +140,16 @@ with sync_playwright() as pw:
     print("OK · passado intacto: os lançamentos Uber/99 continuam no estado, no filtro do histórico e nos recordes, com o rótulo (antes da separação)")
 
     # ---------------- Item 36 ----------------
+    # 18.1: o ficheiro oficial do G (fornecido pelo coordenador, do CDN do
+    # Google), gravado sem alterações, no cache do service worker e na
+    # cópia da demonstração.
+    g_svg = Path("assets/google-g.svg").read_text()
+    assert sha256(g_svg.encode()).hexdigest() == "cbe9772630b9b72daf7c14eab28c6c86f88e07da9cb08487544e022e385ede1f"
+    assert "Copyright (c) 2016 Google Inc." in g_svg
+    for cor in ["#4285F4", "#34A853", "#FBBC05", "#EA4335"]:
+        assert cor in g_svg, cor
+    assert '"./assets/google-g.svg"' in Path("worker.js").read_text()
+    assert '"google-g.svg"' in Path("build.mjs").read_text()
     for com_g in [False, True]:
         p = browser.new_page(viewport={"width": 390, "height": 844}, service_workers="block", is_mobile=True,
                              has_touch=True, locale="pt-BR")
@@ -164,8 +174,11 @@ with sync_playwright() as pw:
             assert round(caixa["width"]) == 20 and round(caixa["height"]) == 20, caixa
             assert abs((texto["x"] - (caixa["x"] + caixa["width"])) - 10) < 1, "10px entre o G e o texto"
             assert abs((caixa["y"] + caixa["height"] / 2) - (texto["y"] + texto["height"] / 2)) < 2, "alinhados ao centro"
+            # O G real carregou (imagem com tamanho natural) e é o ficheiro oficial.
+            assert ev("$('#btnLoginGoogle .marca-google').naturalWidth") > 0
             if CAPTURAS:
-                p.locator(".login-caixa").screenshot(path="docs/revisao18/botao-google-lugar-do-g.png")
+                p.locator(".login-caixa").screenshot(path="docs/revisao18-1/botao-google.png")
+                p.screenshot(path="docs/revisao18-1/entrada-telefone.png")
         else:
             assert not g.is_visible(), "sem o ficheiro, nada de imagem quebrada"
         assert b.bounding_box()["height"] >= 48
@@ -174,5 +187,5 @@ with sync_playwright() as pw:
         assert ev("__oauth[0]") == "google"
         assert ev("window.__csp") == [] and not erros, (ev("window.__csp"), erros)
         p.close()
-    print("OK · item 36: botão no tema claro oficial (fundo branco, contorno 1px #747775, texto #1F1F1F, 10px entre G e texto), G de 20px antes do texto e alinhado; sem o ficheiro, só o texto; continua a chamar o Google; sem violação da CSP")
+    print("OK · item 36 (18.1): G oficial carregado e conferido; botão no tema claro oficial (fundo branco, contorno 1px #747775, texto #1F1F1F, 10px entre G e texto), G de 20px antes do texto e alinhado; sem o ficheiro, só o texto; continua a chamar o Google; sem violação da CSP")
     browser.close()

@@ -173,3 +173,51 @@ As notas são a minha própria avaliação técnica, não uma revisão independe
 | Atração para quem chega | 810 | Títulos curtos e concretos (diária, recordes, cartões) no vocabulário do aplicativo. Limite: sem teste com motoristas reais. |
 | Preservação e regressão | 880 | Só mudaram as linhas do convite, o selo e os espaçamentos no telefone. Suíte inteira passando. |
 | **Juiz** | **850** | **Aprovada para conferência,** junto com a revisão 15. |
+
+---
+
+## Adendo · revisão 15.2 · botão da Apple visível já
+
+**Decisão do Mestre (18/12/2026, via coordenador):** mostrar o botão "Entrar com Apple" desde já, ao lado do Google, mesmo com o provedor ainda por ativar no painel. Ele foi avisado do efeito e escolheu mostrar mesmo assim. A palavra dele manda. Versão 40 · revisão 15.2, cache `40.15.2`. O resto da 15.1 não muda.
+
+### O que mudou
+
+- **`ENTRADA_APPLE = true`.** O botão aparece sempre, e a tela já não pergunta ao Auth se a Apple está ligada: não há consulta a `/auth/v1/settings`. O comentário no código regista a decisão, a data e a volta prevista a `"auto"` depois da ativação.
+- **Sem internet (sem o SDK),** o botão da Apple aparece desligado, como o do Google, com o aviso de sempre. Antes ficava escondido. Isso segue o "aparece sempre".
+- **O rodapé do cartão** passa a dizer "ligados à sua conta Google ou Apple", porque acompanha o botão.
+
+### O efeito até à ativação, dito com exatidão
+
+- Quem tocar em "Entrar com Apple" com o provedor desligado sai do aplicativo para o Supabase.
+- Lá recebe uma página de erro em texto (JSON, código 400, mensagem a começar por "Unsupported provider"). Esse começo de mensagem foi VERIFICADO no código-fonte do Supabase Auth (`internal/api/external.go`), não no projeto vivo.
+- É uma página do **Supabase**, não da Apple. O aplicativo não consegue mostrar a sua mensagem de erro nesse caso, porque o navegador já saiu da página.
+- Para voltar, a pessoa usa o botão de voltar do navegador. Nenhum dado é criado nem perdido.
+- O rodapé fala em conta Apple antes de ela funcionar; isso faz parte da mesma decisão.
+
+### Para quando a Apple for ativada
+
+- Seguir os passos da secção "Ativar a Apple". O botão passa a funcionar sem nova revisão.
+- Recomendação: voltar `ENTRADA_APPLE` a `"auto"`. Assim, se o segredo semestral da Apple expirar e o dono desligar o provedor, o botão some sozinho em vez de levar à página de erro.
+
+### Testes do adendo
+
+- `tests/revisao15.py` passa a exigir:
+  - o botão da Apple visível com o provedor desligado, ligado e com o Auth sem resposta;
+  - nenhuma consulta ao Auth no modo forçado;
+  - o provedor `apple` chamado, com o mesmo tratamento de erro (erro devolvido e erro lançado);
+  - os dois botões visíveis e desligados sem internet.
+- O modo `"auto"` da revisão 15 continua coberto: nos fontes, o teste troca a chave e confere que a Apple só aparece com o provedor ligado.
+- As capturas foram refeitas: agora todas mostram os dois botões.
+- `npm test` com código 0. SHA-256 do `app.min.js` 15.2 entregue e testado por HTTP: `b789407a1bbca80ac0b702e4ab4a2c27bfc174b9006b4146e4ad1e757d1b98b4`.
+
+### Auditoria do adendo
+
+As notas são a minha própria avaliação técnica, não uma revisão independente.
+
+| Crítica | Nota | Evidências e limites |
+| --- | ---: | --- |
+| Fidelidade à palavra do dono | 900 | Botão sempre visível, ao lado do Google, como pedido; nada mais mudou. |
+| Risco para quem chega | 600 | Até à ativação, um toque na Apple leva a uma página de erro crua do Supabase, e o rodapé fala de uma conta Apple que ainda não funciona. Risco aceite expressamente pelo dono, dito aqui sem suavizar. Não reprova, porque é decisão de produto dele. |
+| Reversibilidade | 900 | Uma linha (`ENTRADA_APPLE`) volta ao comportamento automático da revisão 15, que continua testado. |
+| Verificação e regressão | 860 | Teste novo para cada caso do botão forçado e o modo automático preservado; suíte inteira passando. Limite: o comportamento real do Supabase desligado foi verificado no código-fonte, não no projeto. |
+| **Juiz** | **820** | **Aprovada para conferência.** Pendências: ativar a Apple (custo anual decidido pelo dono) e, depois, voltar a chave a `"auto"`. |

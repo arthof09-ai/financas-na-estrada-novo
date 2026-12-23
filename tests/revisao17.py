@@ -74,7 +74,7 @@ with sync_playwright() as pw:
         p.wait_for_function("() => (!navegando && !agendado)")
 
     print("Revisão 17 ·", "minificado" if mini else "fontes")
-    assert ev("REVISAO_APP===19")
+    assert ev("REVISAO_APP===20")
 
     # ---------------- Item 34 ----------------
     for k, (pacote, host, site, dominio) in ESPERADO.items():

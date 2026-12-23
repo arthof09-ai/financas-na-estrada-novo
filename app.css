@@ -3087,3 +3087,52 @@ body.trocando :is(.barra-baixo, #menuSecoes) [aria-current] svg {
     animation: none !important;
   }
 }
+/* Revisão 20 · área de toque maior, desenho igual. O ::after é invisível e só
+   recebe toques (o mesmo que o + das fontes já fazia). Cresce apenas para o
+   espaço vazio e nunca passa do meio do caminho até ao vizinho. */
+.navega button,
+[data-conf-tx],
+[data-ign-tx],
+:is(#addConta, #addInv, #addCartao, #addComp),
+.acoes-cartao :is(.link, .btn) {
+  position: relative;
+}
+.navega [data-dia]::after,
+[data-conf-tx]::after,
+[data-ign-tx]::after,
+:is(#addConta, #addInv, #addCartao, #addComp)::after,
+.acoes-cartao :is(.link, .btn)::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0; /* 40 ou 42 px de altura: passa de 44 */
+}
+/* Confirmar e Ignorar fazem coisas opostas: só crescem em altura. Os 6 px
+   entre eles continuam sem dono, para um toque a meio não escolher sozinho.
+   O Ignorar tem contorno de 1 px, e o ::after conta a partir de dentro dele. */
+[data-ign-tx]::after {
+  inset: -3px 0;
+}
+:is(#addConta, #addInv, #addCartao, #addComp)::after {
+  inset: -4.5px 0; /* 35 px de altura: 44 */
+}
+/* Numa ligação, o contorno de foco do teclado abraça também o ::after e
+   cresceria: com o foco à vista, a área volta à do desenho. */
+.acoes-cartao a:focus-visible::after {
+  content: none;
+}
+/* Setas do dia: a data está colada por dentro, por isso crescem só para fora.
+   Em ecrãs até 390 px, a da direita encontra a borda aos 10 px (fica com 36
+   de largura); a altura extra compensa. */
+.navega [data-dia]::after {
+  inset: -7px 0 -7px auto;
+  width: max(100%, var(--toque));
+}
+.navega [data-dia]:last-child::after {
+  inset: -7px auto -7px 0;
+  width: min(max(100%, var(--toque)), 100% + 10px);
+}
+@media (min-width: 391px) and (max-width: 740px) {
+  .navega [data-dia]:last-child::after {
+    width: max(100%, var(--toque));
+  }
+}

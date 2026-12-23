@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     print("Revisão 19 ·", "minificado" if mini else "fontes")
     p = abrir(browser)
     ev = p.evaluate
-    assert ev("REVISAO_APP===19")
+    assert ev("REVISAO_APP===20")
 
     # ---------------- 1 · pulso ao guardar ----------------
     # Tudo no mesmo instante do clique: guardou, fechou a folha E pulsou.

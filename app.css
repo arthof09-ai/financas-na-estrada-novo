@@ -3136,3 +3136,65 @@ body.trocando :is(.barra-baixo, #menuSecoes) [aria-current] svg {
     width: max(100%, var(--toque));
   }
 }
+/* Revisão 21 · os restantes, com a mesma camada invisível da 20. "Apagar todos
+   os dados" fica de fora de propósito: é destrutivo. */
+#tela-hoje h2 > .link.acao,
+.semanaCard details > summary,
+.aviso-item [data-pago],
+#editMeta,
+#tela-recordes .ano > summary,
+#editRecordesBase,
+#tela-perfil h2 > [data-nova],
+#configProduto > summary {
+  position: relative;
+}
+#tela-hoje h2 > .link.acao::after,
+.navega button:not([data-dia])::after,
+.semanaCard details > summary::after,
+.aviso-item [data-pago]::after,
+#editMeta::after,
+#tela-recordes .ano > summary::after,
+#editRecordesBase::after,
+#tela-perfil h2 > [data-nova]::after,
+#configProduto > summary::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0 -4px; /* 35 px de altura: passa de 44 */
+}
+/* Só há 4 px até ao primeiro lançamento: fica com 2 e cresce para cima. */
+#tela-hoje .historicoDia h2 > .link.acao::after {
+  inset: -7px 0 -2px;
+}
+/* A data cresce só o que falta. As setas, de uso diário, continuam mais altas.
+   O recuo de 1 px à esquerda deixa à seta os cantos arredondados da data. */
+.navega button:not([data-dia])::after {
+  inset: -1px 0 -1px 1px;
+}
+.semanaCard details > summary::after {
+  inset: -4px 0;
+}
+#editMeta::after {
+  inset: -2px 0;
+}
+/* Com contorno de 1 px, o ::after conta a partir de dentro dele. */
+.aviso-item [data-pago]::after,
+#editRecordesBase::after {
+  inset: -3px 0;
+}
+#configProduto > summary::after {
+  inset: -2.5px 0;
+}
+/* Os anos estão encostados uns aos outros: o primeiro cresce para cima, o
+   último e os abertos para baixo. Um ano do meio, fechado, não tem para onde. */
+#tela-recordes .ano > summary::after {
+  inset: 0;
+}
+#tela-recordes .ano[open] > summary::after {
+  inset: 0 0 -5px;
+}
+#tela-recordes .ano:not(:has(+ .ano)) > summary::after {
+  inset: 0 0 -5px;
+}
+#tela-recordes .ano:not(.ano + .ano) > summary::after {
+  inset: -5px 0 0;
+}

@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     print("Revisão 20 ·", "minificado" if mini else "fontes")
 
     p = pagina(browser)
-    assert p.evaluate("REVISAO_APP===20")
+    assert p.evaluate("REVISAO_APP===21")
     p.close()
 
     # 1 · Cada alvo tem 44 px de altura e de largura de toque. A única exceção,
